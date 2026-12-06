@@ -1,1 +1,47 @@
-{"updated":"2000-01-01T00:00:00+00:00","events":[]}
+{
+ "updated": "2026-12-06T16:44:19.458094+00:00",
+ "events": [
+  {
+   "title": "Tocar a Bira",
+   "start": "2026-12-12",
+   "end": "2026-12-13",
+   "allDay": true,
+   "location": ""
+  },
+  {
+   "title": "Cumple de Eli",
+   "start": "2026-12-29",
+   "end": "2026-12-30",
+   "allDay": true,
+   "location": ""
+  },
+  {
+   "title": "Cumple Paucar",
+   "start": "2027-01-16",
+   "end": "2027-01-17",
+   "allDay": true,
+   "location": ""
+  },
+  {
+   "title": "Cumple Nahui",
+   "start": "2027-02-01",
+   "end": "2027-02-02",
+   "allDay": true,
+   "location": ""
+  },
+  {
+   "title": "Cumple Santillan ",
+   "start": "2027-02-27",
+   "end": "2027-02-28",
+   "allDay": true,
+   "location": ""
+  },
+  {
+   "title": "Cumple Fias",
+   "start": "2027-04-02",
+   "end": "2027-04-03",
+   "allDay": true,
+   "location": ""
+  }
+ ]
+}
