@@ -21,6 +21,7 @@ button.add{background:var(--sun);color:var(--ink);margin-top:6px}
 <p class="lead">Cargá a todos los que comieron y cuánto puso cada uno (0 si no puso nada). Te decimos quién le transfiere a quién para que todos terminen pagando lo mismo.</p>
 <div id="rows"></div>
 <button class="add" id="add">Agregar persona</button>
+<button class="add" id="share">Copiar link para compartir</button>
 <section class="res" id="res" aria-live="polite"></section>
 </main>
 <script>
@@ -51,6 +52,12 @@ function calc(){
  res.append(ul);
 }
 $('add').onclick=()=>row();$('rows').oninput=calc;
-row();row();row();row();calc();
+const enc=()=>[...$('rows').children].map(r=>encodeURIComponent(r.children[0].value)+','+encodeURIComponent(r.children[1].value)).join(';');
+// El link lleva los datos en el #, así que no pasan por ningún servidor.
+$('share').onclick=()=>{const u=location.origin+location.pathname+'#'+enc(),b=$('share');
+ navigator.clipboard.writeText(u).then(()=>{b.textContent='Link copiado';setTimeout(()=>b.textContent='Copiar link para compartir',2000)},()=>{prompt('Copiá el link:',u)})};
+const saved=location.hash.slice(1);
+if(saved)saved.split(';').forEach(p=>{const [n,v]=p.split(',').map(decodeURIComponent);row(n,v)});else{row();row();row();row()}
+calc();
 }
 </script></body></html>
