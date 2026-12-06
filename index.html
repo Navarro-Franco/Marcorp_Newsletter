@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Marcorp Newsletter</title>
+<style>
+body{margin:0;font:16px/1.5 Georgia,serif;background:#f4efe6;color:#1a1a1a}
+main{max-width:720px;margin:auto;padding:24px}
+header{border-bottom:4px double #1a1a1a;text-align:center;padding-bottom:12px}
+h1{font-size:2.6rem;margin:0;letter-spacing:-1px}
+header small{font:12px sans-serif;text-transform:uppercase;letter-spacing:2px}
+.hero{margin:28px 0;padding:24px;background:#1a1a1a;color:#f4efe6}
+.hero small{font:12px sans-serif;text-transform:uppercase;letter-spacing:2px;color:#e8b04a}
+.hero h2{font-size:2.2rem;margin:6px 0}
+#count{font:600 1.1rem sans-serif;color:#e8b04a}
+ul{list-style:none;padding:0}li{display:flex;gap:16px;padding:12px 0;border-bottom:1px solid #bbb}
+.d{min-width:90px;font:600 13px sans-serif;text-transform:uppercase;color:#a33}
+footer{font:12px sans-serif;color:#666;text-align:center;margin-top:24px}
+</style></head><body><main>
+<header><small>Edición del grupo</small><h1>Marcorp Newsletter</h1></header>
+<section class="hero" id="hero">Cargando…</section>
+<h3>Más adelante</h3><ul id="list"></ul>
+<footer id="upd"></footer>
+</main>
+<script>
+const fmt=(e)=>{const d=new Date(e.start);return e.allDay
+ ?d.toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'})
+ :d.toLocaleString('es-AR',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})};
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+fetch('events.json',{cache:'no-store'}).then(r=>r.json()).then(({events,updated})=>{
+ const now=Date.now(),up=events.filter(e=>e.allDay?new Date(e.start).getTime()+864e5>now:new Date(e.end||e.start)>now);
+ const [n,...rest]=up;
+ hero.innerHTML=n?`<small>Próximo evento</small><h2>${esc(n.title)}</h2><div>${fmt(n)}${n.location?' · '+esc(n.location):''}</div><div id="count"></div>`:'No hay eventos próximos 😴';
+ if(n){const t=()=>{const ms=new Date(n.start)-Date.now();count.textContent=ms<=0?'¡Está pasando ahora!':`Faltan ${Math.floor(ms/864e5)}d ${Math.floor(ms/36e5)%24}h ${Math.floor(ms/6e4)%60}m`};t();setInterval(t,6e4)}
+ list.innerHTML=rest.map(e=>`<li><span class="d">${fmt(e)}</span><span>${esc(e.title)}</span></li>`).join('');
+ upd.textContent='Actualizado: '+new Date(updated).toLocaleString('es-AR');
+}).catch(()=>hero.textContent='No se pudieron cargar los eventos');
+</script></body></html>
