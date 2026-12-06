@@ -14,8 +14,16 @@ const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&qu
 const D=e=>new Date(e.start),opt=e=>e.allDay?{timeZone:'UTC'}:{};
 const part=(e,o)=>D(e).toLocaleDateString('es-AR',{...o,...opt(e)});
 const when=e=>part(e,{weekday:'long',day:'numeric',month:'long'})+(e.allDay?'':', '+D(e).toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'})+' h');
-// Descripción opcional: escapada, con links clickeables; vacía => no se muestra nada.
-const desc=e=>e.description?`<div class="desc">${esc(e.description).replace(/https?:\/\/[^\s<]+/g,u=>`<a href="${u}" target="_blank" rel="noopener">${u}</a>`)}</div>`:'';
+// Descripción opcional (vacía => no se muestra nada). Google la guarda como HTML: se lee en un
+// documento inerte y solo se conservan texto, saltos de línea y links http(s); el resto se descarta.
+const link=(u,t)=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`;
+const walk=n=>[...n.childNodes].map(c=>c.nodeType==3
+ ?c.nodeValue.replace(/\xa0/g,' ').split(/(https?:\/\/[^\s<]+)/).map((p,i)=>i%2?link(p,p):esc(p)).join('')
+ :c.nodeName=='A'&&/^https?:/.test(c.href)?link(c.href,c.textContent.trim()||c.href):walk(c)).join('');
+const desc=e=>{
+ const doc=new DOMParser().parseFromString((e.description||'').replace(/<br\s*\/?>/gi,'\n'),'text/html');
+ const h=walk(doc.body).replace(/[ \t]*\n[ \t]*/g,'\n').replace(/\n{3,}/g,'\n\n').trim();
+ return h?`<div class="desc">${h}</div>`:''};
 fetch('events.json',{cache:'no-store'}).then(r=>r.json()).then(({events,updated})=>{
  const now=Date.now(),up=events.filter(e=>e.allDay?D(e).getTime()+864e5>now:new Date(e.end||e.start)>now);
  const [n,...rest]=up;
