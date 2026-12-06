@@ -1,44 +1,9 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Marcorp Newsletter</title>
-<style>
-:root{--bg:#272e33;--bg1:#2e383c;--ink:#1e2326;--fg:#d3c6aa;--sun:#dbbc7f;--red:#e67e80;--green:#a7c080;
- --f:"Helvetica Neue",Inter,system-ui,"Segoe UI",Arial,sans-serif}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:18px/1.55 var(--f)}
-main{max-width:860px;margin:auto;padding:28px 22px 56px}
-:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
-h1{font-size:clamp(1.1rem,3vw,1.4rem);font-weight:800;margin:0 0 40px;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
-h1::before{content:"";width:16px;height:16px;border-radius:50%;background:var(--red)}
-
-/* próximo evento */
-.hero{display:grid;grid-template-columns:auto 1fr;gap:clamp(20px,5vw,48px);align-items:start;margin-bottom:64px}
-.sheet{width:clamp(120px,24vw,190px);background:var(--sun);color:var(--ink);border-radius:14px;overflow:hidden;text-align:center;transform:rotate(-4deg);box-shadow:8px 8px 0 var(--ink)}
-.sheet i{display:block;background:var(--red);font:800 clamp(.8rem,2vw,1rem)/1 var(--f);font-style:normal;padding:10px 0}
-.sheet b{display:block;font:900 clamp(3.8rem,13vw,7rem)/1 var(--f);letter-spacing:-.06em;padding:6px 0 8px}
-.hero h2{font-size:clamp(2.4rem,9vw,5.2rem);line-height:.95;letter-spacing:-.04em;font-weight:900;margin:0 0 14px;overflow-wrap:anywhere}
-.when{font-weight:700;font-size:1.15rem;text-transform:capitalize}
-.hero .desc{margin-top:16px;max-width:52ch;font-size:1.05rem;background:var(--bg1);padding:14px 18px;border-radius:12px}
-.hero .desc a{color:var(--sun)}
-#count{display:inline-block;margin-top:20px;background:var(--green);color:var(--ink);font-weight:800;padding:8px 18px;border-radius:99px}
-.empty{font-size:1.6rem;font-weight:800}
-
-/* lista */
-h3{font-size:1.05rem;font-weight:800;color:var(--green);margin:36px 0 4px;text-transform:capitalize}
-ul{list-style:none;margin:0;padding:0}
-li{display:grid;grid-template-columns:64px 1fr;gap:16px;padding:16px 0;border-top:2px solid rgba(211,198,170,.22)}
-.n{font:900 2.4rem/1 var(--f);letter-spacing:-.04em;text-align:right}
-.t{font-weight:800;font-size:1.25rem;line-height:1.2}
-.w{font-size:.9rem;opacity:.8;text-transform:capitalize}
-li .desc{margin-top:6px;font-size:.95rem;opacity:.9;max-width:60ch}
-.desc{white-space:pre-line;overflow-wrap:anywhere}
-.desc a{color:var(--sun)}
-footer{margin-top:48px;font-size:.8rem;opacity:.7}
-
-@media(max-width:520px){.hero{grid-template-columns:1fr}.sheet{width:130px}li{grid-template-columns:48px 1fr}.n{font-size:1.9rem}}
-@media(prefers-reduced-motion:no-preference){.sheet{animation:drop .6s cubic-bezier(.2,1.4,.4,1) both}@keyframes drop{from{transform:rotate(-14deg) translateY(-30px);opacity:0}}}
-</style></head><body><main>
+<link rel="stylesheet" href="style.css"></head><body><main>
 <h1>Marcorp Newsletter</h1>
+<nav><a href="herramientas.html">Herramientas: dividir una cuenta</a></nav>
 <section class="hero" id="hero"><div class="empty">Cargando…</div></section>
 <div id="list"></div>
 <footer id="upd"></footer>

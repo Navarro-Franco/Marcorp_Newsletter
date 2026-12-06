@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Herramientas - Marcorp Newsletter</title>
+<link rel="stylesheet" href="style.css">
+<style>
+nav{margin:-24px 0 36px}
+h2{font-size:clamp(2rem,7vw,3.4rem);letter-spacing:-.04em;line-height:1;margin:0 0 8px}
+p.lead{margin:0 0 28px;max-width:55ch;opacity:.85}
+.row{display:grid;grid-template-columns:1fr 130px 40px;gap:10px;margin-bottom:10px}
+input{font:inherit;color:var(--fg);background:var(--bg1);border:2px solid rgba(211,198,170,.3);border-radius:10px;padding:10px 12px;min-width:0}
+button{font:inherit;font-weight:800;cursor:pointer;border:0;border-radius:10px;background:var(--bg1);color:var(--fg);padding:10px 14px}
+button.add{background:var(--sun);color:var(--ink);margin-top:6px}
+.res{margin-top:36px}
+.res .big{font-size:1.2rem;font-weight:800;color:var(--green)}
+.res li{display:block;padding:12px 0;font-size:1.1rem}
+.res b{color:var(--sun)}
+</style></head><body><main>
+<h1>Marcorp Newsletter</h1>
+<nav><a href="index.html">Volver a los eventos</a></nav>
+<h2>Dividir una cuenta</h2>
+<p class="lead">Cargá a todos los que comieron y cuánto puso cada uno (0 si no puso nada). Te decimos quién le transfiere a quién para que todos terminen pagando lo mismo.</p>
+<div id="rows"></div>
+<button class="add" id="add">Agregar persona</button>
+<section class="res" id="res" aria-live="polite"></section>
+</main>
+<script>
+// Devuelve [{de,a,monto}] en centavos. Reparte el centavo sobrante entre los primeros.
+// shortcut: empareja mayor deudor con mayor acreedor (a lo sumo n-1 transferencias, no siempre el mínimo absoluto).
+function dividir(personas){
+ const n=personas.length,total=personas.reduce((s,p)=>s+p.pagado,0),base=Math.floor(total/n),extra=total-base*n;
+ const bal=personas.map((p,i)=>({nombre:p.nombre,v:p.pagado-(base+(i<extra?1:0))}));
+ const deb=bal.filter(x=>x.v<0).sort((a,b)=>a.v-b.v),acr=bal.filter(x=>x.v>0).sort((a,b)=>b.v-a.v),out=[];
+ while(deb.length&&acr.length){const m=Math.min(-deb[0].v,acr[0].v);out.push({de:deb[0].nombre,a:acr[0].nombre,monto:m});
+  deb[0].v+=m;acr[0].v-=m;if(!deb[0].v)deb.shift();if(!acr[0].v)acr.shift()}
+ return {total,base,out};
+}
+if(typeof document==='undefined'){module.exports=dividir}else{
+const $=id=>document.getElementById(id),money=c=>'$'+(c/100).toLocaleString('es-AR',{minimumFractionDigits:c%100?2:0,maximumFractionDigits:2});
+const row=(n='',v='')=>{const d=document.createElement('div');d.className='row';
+ d.innerHTML='<input aria-label="Nombre" placeholder="Nombre"><input aria-label="Monto que puso" type="number" min="0" step="any" inputmode="decimal" placeholder="Puso $"><button aria-label="Quitar persona" title="Quitar">×</button>';
+ d.children[0].value=n;d.children[1].value=v;d.children[2].onclick=()=>{d.remove();calc()};$('rows').append(d)};
+function calc(){
+ const ps=[...$('rows').children].map((r,i)=>({nombre:r.children[0].value.trim()||'Persona '+(i+1),pagado:Math.round((parseFloat(r.children[1].value)||0)*100)}));
+ const res=$('res');res.textContent='';
+ if(ps.length<2||!ps.some(p=>p.pagado>0)){res.textContent='Cargá al menos dos personas y quién pagó.';return}
+ const {total,base,out}=dividir(ps);
+ const h=document.createElement('div');h.className='big';h.textContent=`Total ${money(total)}. Le toca ${money(base)} a cada uno.`;res.append(h);
+ const ul=document.createElement('ul');
+ out.forEach(t=>{const li=document.createElement('li'),b=document.createElement('b');b.textContent=t.de;li.append(b,' le transfiere '+money(t.monto)+' a ');const c=document.createElement('b');c.textContent=t.a;li.append(c);ul.append(li)});
+ if(!out.length)ul.innerHTML='<li>Ya están a mano, nadie debe nada.</li>';
+ res.append(ul);
+}
+$('add').onclick=()=>row();$('rows').oninput=calc;
+row();row();row();row();calc();
+}
+</script></body></html>
