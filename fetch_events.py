@@ -16,6 +16,7 @@ for e in recurring_ical_events.of(cal).between(now - timedelta(hours=3), now + t
         "title": str(e.get("SUMMARY", "(sin título)")),
         "start": iso(start), "end": iso(end.dt if end else None), "allDay": allday,
         # Solo título y fecha por defecto: la ubicación queda fuera para no exponer direcciones.
+        "description": str(e.get("DESCRIPTION", "")).strip(),
         "location": str(e.get("LOCATION", "")) if os.environ.get("SHOW_LOCATION") == "1" else "",
     })
 out.sort(key=lambda x: x["start"])

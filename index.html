@@ -2,35 +2,70 @@
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Marcorp Newsletter</title>
 <style>
-body{margin:0;font:16px/1.5 Georgia,serif;background:#f4efe6;color:#1a1a1a}
-main{max-width:720px;margin:auto;padding:24px}
-header{border-bottom:4px double #1a1a1a;text-align:center;padding-bottom:12px}
-h1{font-size:2.6rem;margin:0;letter-spacing:-1px}
-header small{font:12px sans-serif;text-transform:uppercase;letter-spacing:2px}
-.hero{margin:28px 0;padding:24px;background:#1a1a1a;color:#f4efe6}
-.hero small{font:12px sans-serif;text-transform:uppercase;letter-spacing:2px;color:#e8b04a}
-.hero h2{font-size:2.2rem;margin:6px 0}
-#count{font:600 1.1rem sans-serif;color:#e8b04a}
-ul{list-style:none;padding:0}li{display:flex;gap:16px;padding:12px 0;border-bottom:1px solid #bbb}
-.d{min-width:90px;font:600 13px sans-serif;text-transform:uppercase;color:#a33}
-footer{font:12px sans-serif;color:#666;text-align:center;margin-top:24px}
+:root{--blue:#2433ff;--ink:#0b0e3a;--sun:#ffd23f;--pink:#ff6fa8;--white:#fff;
+ --f:"Helvetica Neue",Inter,system-ui,"Segoe UI",Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--blue);color:var(--white);font:18px/1.55 var(--f)}
+main{max-width:860px;margin:auto;padding:28px 22px 56px}
+:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+h1{font-size:clamp(1.1rem,3vw,1.4rem);font-weight:800;margin:0 0 40px;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
+h1::before{content:"";width:16px;height:16px;border-radius:50%;background:var(--pink)}
+
+/* próximo evento */
+.hero{display:grid;grid-template-columns:auto 1fr;gap:clamp(20px,5vw,48px);align-items:start;margin-bottom:64px}
+.sheet{width:clamp(120px,24vw,190px);background:var(--sun);color:var(--ink);border-radius:14px;overflow:hidden;text-align:center;transform:rotate(-4deg);box-shadow:8px 8px 0 var(--ink)}
+.sheet i{display:block;background:var(--pink);font:800 clamp(.8rem,2vw,1rem)/1 var(--f);font-style:normal;padding:10px 0}
+.sheet b{display:block;font:900 clamp(3.8rem,13vw,7rem)/1 var(--f);letter-spacing:-.06em;padding:6px 0 8px}
+.hero h2{font-size:clamp(2.4rem,9vw,5.2rem);line-height:.95;letter-spacing:-.04em;font-weight:900;margin:0 0 14px;overflow-wrap:anywhere}
+.when{font-weight:700;font-size:1.15rem;text-transform:capitalize}
+.hero .desc{margin-top:16px;max-width:52ch;font-size:1.05rem;background:var(--ink);padding:14px 18px;border-radius:12px}
+.hero .desc a{color:var(--sun)}
+#count{display:inline-block;margin-top:20px;background:var(--pink);color:var(--ink);font-weight:800;padding:8px 18px;border-radius:99px}
+.empty{font-size:1.6rem;font-weight:800}
+
+/* lista */
+h3{font-size:1.05rem;font-weight:800;color:var(--sun);margin:36px 0 4px;text-transform:capitalize}
+ul{list-style:none;margin:0;padding:0}
+li{display:grid;grid-template-columns:64px 1fr;gap:16px;padding:16px 0;border-top:2px solid rgba(255,255,255,.25)}
+.n{font:900 2.4rem/1 var(--f);letter-spacing:-.04em;text-align:right}
+.t{font-weight:800;font-size:1.25rem;line-height:1.2}
+.w{font-size:.9rem;opacity:.8;text-transform:capitalize}
+li .desc{margin-top:6px;font-size:.95rem;opacity:.9;max-width:60ch}
+.desc{white-space:pre-line;overflow-wrap:anywhere}
+.desc a{color:var(--sun)}
+footer{margin-top:48px;font-size:.8rem;opacity:.7}
+
+@media(max-width:520px){.hero{grid-template-columns:1fr}.sheet{width:130px}li{grid-template-columns:48px 1fr}.n{font-size:1.9rem}}
+@media(prefers-reduced-motion:no-preference){.sheet{animation:drop .6s cubic-bezier(.2,1.4,.4,1) both}@keyframes drop{from{transform:rotate(-14deg) translateY(-30px);opacity:0}}}
 </style></head><body><main>
-<header><small>Edición del grupo</small><h1>Marcorp Newsletter</h1></header>
-<section class="hero" id="hero">Cargando…</section>
-<h3>Más adelante</h3><ul id="list"></ul>
+<h1>Marcorp Newsletter</h1>
+<section class="hero" id="hero"><div class="empty">Cargando…</div></section>
+<div id="list"></div>
 <footer id="upd"></footer>
 </main>
 <script>
-const fmt=(e)=>{const d=new Date(e.start);return e.allDay
- ?d.toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'})
- :d.toLocaleString('es-AR',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})};
 const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// Todo el día: la fecha viene sin hora, se lee en UTC para que no corra un día.
+const D=e=>new Date(e.start),opt=e=>e.allDay?{timeZone:'UTC'}:{};
+const part=(e,o)=>D(e).toLocaleDateString('es-AR',{...o,...opt(e)});
+const when=e=>part(e,{weekday:'long',day:'numeric',month:'long'})+(e.allDay?'':', '+D(e).toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'})+' h');
+// Descripción opcional: escapada, con links clickeables; vacía => no se muestra nada.
+const desc=e=>e.description?`<div class="desc">${esc(e.description).replace(/https?:\/\/[^\s<]+/g,u=>`<a href="${u}" target="_blank" rel="noopener">${u}</a>`)}</div>`:'';
 fetch('events.json',{cache:'no-store'}).then(r=>r.json()).then(({events,updated})=>{
- const now=Date.now(),up=events.filter(e=>e.allDay?new Date(e.start).getTime()+864e5>now:new Date(e.end||e.start)>now);
+ const now=Date.now(),up=events.filter(e=>e.allDay?D(e).getTime()+864e5>now:new Date(e.end||e.start)>now);
  const [n,...rest]=up;
- hero.innerHTML=n?`<small>Próximo evento</small><h2>${esc(n.title)}</h2><div>${fmt(n)}${n.location?' · '+esc(n.location):''}</div><div id="count"></div>`:'No hay eventos próximos 😴';
- if(n){const t=()=>{const ms=new Date(n.start)-Date.now();count.textContent=ms<=0?'¡Está pasando ahora!':`Faltan ${Math.floor(ms/864e5)}d ${Math.floor(ms/36e5)%24}h ${Math.floor(ms/6e4)%60}m`};t();setInterval(t,6e4)}
- list.innerHTML=rest.map(e=>`<li><span class="d">${fmt(e)}</span><span>${esc(e.title)}</span></li>`).join('');
- upd.textContent='Actualizado: '+new Date(updated).toLocaleString('es-AR');
-}).catch(()=>hero.textContent='No se pudieron cargar los eventos');
+ if(!n){hero.innerHTML='<div class="empty">No hay eventos cargados por ahora.</div>'}
+ else{
+  hero.innerHTML=`<div class="sheet" aria-hidden="true"><i>${part(n,{month:'short'}).replace('.','')}</i><b>${part(n,{day:'numeric'})}</b></div>
+  <div><h2>${esc(n.title)}</h2><div class="when">${when(n)}${n.location?' - '+esc(n.location):''}</div>${desc(n)}<div id="count"></div></div>`;
+  const t=()=>{const ms=D(n)-Date.now(),d=Math.floor(ms/864e5),h=Math.floor(ms/36e5)%24;
+   count.textContent=ms<=0?'Está pasando ahora':d>0?`Faltan ${d} ${d==1?'día':'días'}${h?` y ${h} h`:''}`:`Faltan ${h} h ${Math.floor(ms/6e4)%60} min`};
+  t();setInterval(t,6e4);
+ }
+ let m='';
+ list.innerHTML=rest.map(e=>{const mm=part(e,{month:'long',year:'numeric'}),head=mm!==m?`</ul><h3>${mm}</h3><ul>`:'';m=mm;
+  return head+`<li><div class="n">${part(e,{day:'numeric'})}</div><div><div class="t">${esc(e.title)}</div><div class="w">${part(e,{weekday:'long'})}${e.allDay?'':', '+D(e).toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'})+' h'}</div>${desc(e)}</div></li>`}).join('')+'</ul>';
+ list.innerHTML=list.innerHTML.replace(/^<\/ul>/,'');
+ upd.textContent='Actualizado el '+new Date(updated).toLocaleString('es-AR',{dateStyle:'long',timeStyle:'short'});
+}).catch(()=>hero.innerHTML='<div class="empty">No se pudieron cargar los eventos. Recargá la página en un rato.</div>');
 </script></body></html>
