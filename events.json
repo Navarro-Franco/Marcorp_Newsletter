@@ -1,6 +1,14 @@
 {
- "updated": "2026-12-18T07:58:23.935395+00:00",
+ "updated": "2026-12-18T14:55:22.599679+00:00",
  "events": [
+  {
+   "title": "Pizzis en lo del CEO",
+   "start": "2026-12-19",
+   "end": "2026-12-20",
+   "allDay": true,
+   "description": "",
+   "location": ""
+  },
   {
    "title": "Cumple de Eli",
    "start": "2026-12-29",
